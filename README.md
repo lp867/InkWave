@@ -13,13 +13,24 @@ hinter dem kleinen «i». Logo «Wellen zu Worten». Bis Version 1.0.1 hiess die
 
 ## Installieren
 
+**Für andere (empfohlen): `InkWave-<Version>-Setup.exe`** starten. Keine Admin-Rechte nötig.
+- Installiert nach `%LOCALAPPDATA%\Programs\InkWave`, mit Startmenü, auf Wunsch Desktop-Symbol und
+  «Senden an → InkWave» (Rechtsklick auf Audio/Video-Dateien).
+- Texte landen in `Dokumente\InkWave`, Modelle und Einstellungen in `%LOCALAPPDATA%\InkWave`.
+- Entfernen über Windows «Apps» → InkWave → Deinstallieren. Es fragt, ob auch Modelle, Einstellungen und
+  die heruntergeladenen Whisper-Modelle weg sollen (Standard: nein). Texte in Dokumente bleiben immer.
+- Eine neue Version einfach drüber installieren.
+
+**Portabel:**
 - `InkWave-<Version>.exe` in einen eigenen Ordner legen (z. B. `Desktop\InkWave`) und starten.
   Beim ersten Start einer Version richtet sie sich in etwa 30 Sekunden unter
   `%LOCALAPPDATA%\InkWave\program` ein (ältere Versionen dort räumt sie weg), danach startet sie sofort.
 - Alternativ `InkWave-<Version>-Ordner.zip` entpacken und `InkWave.exe` im Ordner starten.
-- Fragt Windows «Der Computer wurde durch Windows geschützt»: «Weitere Informationen» → «Trotzdem ausführen».
 
-Neben der exe legt die App an:
+Fragt Windows «Der Computer wurde durch Windows geschützt»: «Weitere Informationen» → «Trotzdem ausführen».
+(Die Dateien sind nicht signiert; das gilt für Setup und portable exe gleich.)
+
+Portabel legt die App neben der exe an (installiert: siehe oben):
 
 | Ordner/Datei | Inhalt |
 |---|---|
@@ -77,12 +88,26 @@ Auf einem Windows-PC mit Python 3.11:
 python build.py
 ```
 
-Ergebnis in `dist\`: `InkWave-<Version>.exe` und `InkWave-<Version>-Ordner.zip`.
-Die Version steht in `launcher\InkWaveLauncher.cs` (`AssemblyVersion`), angezeigt wird sie zweistellig (2.0, 2.1 …).
+Ergebnis in `dist\`: `InkWave-<Version>-Setup.exe`, `InkWave-<Version>.exe` und `InkWave-<Version>-Ordner.zip`.
+Für das Setup braucht es Inno Setup 6 (`winget install JRSoftware.InnoSetup`); fehlt es, wird nur das Setup
+übersprungen. Die Version steht in `launcher\InkWaveLauncher.cs` (`AssemblyVersion`), angezeigt wird sie
+zweistellig (2.0, 2.1 …). Ist eine Version fertig verteilt: ihre Dateien aus `dist\` nach `versionen\` schieben.
+
+## Ordner im Projekt
+
+| Ordner | Inhalt | in git |
+|---|---|---|
+| `app\`, `launcher\`, `installer\`, `tools\` | Code | ja |
+| `build\`, `dist\` | Zwischenstand und neuster Build | nein |
+| `versionen\` | alle älteren fertigen Builds (Transcriber 0.1.0 bis InkWave 2.3) | nein |
+| `daten\` | Daten beim Entwickeln (`python app\main.pyw`) | nein |
+| `portabel\` | die eigene InkWave zum Benutzen (exe, Modelle, Texte) | nein |
+| `vorgaenger\` | die ersten Skripte `mp3_to_text.py` und `mp4_zu_mp3.py` | Skripte ja |
 
 ## Aufbau
 
-- `launcher\InkWaveLauncher.cs` – Starter (entpacken, pythonw starten)
+- `launcher\InkWaveLauncher.cs` – Starter (entpacken, pythonw starten; erkennt die Installation an der Datei `installiert`)
+- `installer\inkwave.iss` – Setup (Inno Setup), `installer\installiert` – Markierung, die das Setup mitinstalliert
 - `app\main.pyw` – Einstieg der App
 - `app\kern.py` – Logik ohne Oberfläche (Modelle, GPU/CPU, Transkription, Umwandlung, Zusatzpakete)
 - `app\konverter.py` – Videos in MP3 umwandeln (PyAV), ohne Oberfläche

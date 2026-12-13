@@ -1,13 +1,14 @@
 ﻿"""
 kern.py – die Logik von InkWave, ohne Oberfläche.
 
-Abgeleitet aus Datachanger\\Transcriber\\mp3_to_text.py (das Skript selbst bleibt unverändert).
+Abgeleitet aus vorgaenger\\transcriber\\mp3_to_text.py (das Skript selbst bleibt unverändert).
 Die Oberfläche (gui.py) ruft nur Funktionen von hier auf; alles Langsame meldet sich über
 einen Rückruf `melden(art, **daten)` und lässt sich über ein threading.Event abbrechen.
 
 Ordner:
   DATEN            neben der exe (vom Starter über INKWAVE_DATA gesetzt):
                    output\\, modelle\\, einstellungen.json
+                   installiert (Setup): %LOCALAPPDATA%\\InkWave, Texte in Dokumente\\InkWave (INKWAVE_OUTPUT)
   LOKAL            %LOCALAPPDATA%\\InkWave: gpu\\ (GPU-Paket), umwandlung\\ (transformers+torch)
                    (bis 1.0.1 hiess der Ordner «Transcriber» – alte_daten_uebernehmen() zieht um)
   Hugging-Face-Cache  heruntergeladene Modelle (wie bisher)
@@ -85,7 +86,7 @@ def sprach_auswahl():
 APP_ORDNER = Path(__file__).resolve().parent
 VERSION = os.environ.get("INKWAVE_VERSION") or ""          # vom Starter gesetzt; beim Entwickeln leer
 DATEN = Path(os.environ.get("INKWAVE_DATA") or (APP_ORDNER.parent / "daten"))
-STANDARD_OUTPUT = DATEN / "output"
+STANDARD_OUTPUT = Path(os.environ.get("INKWAVE_OUTPUT") or (DATEN / "output"))   # installiert: Dokumente\InkWave
 OUTPUT_ORDNER = STANDARD_OUTPUT        # in den Einstellungen änderbar, siehe output_ordner_anwenden()
 MODELL_ORDNER = DATEN / "modelle"
 EINSTELLUNGEN = DATEN / "einstellungen.json"
@@ -174,7 +175,7 @@ def einstellung(schluessel: str, standard):
 
 
 def output_ordner_anwenden() -> Path:
-    """Setzt OUTPUT_ORDNER aus der Einstellung «output_ordner» (leer = Ordner «output» neben der exe)."""
+    """Setzt OUTPUT_ORDNER aus der Einstellung «output_ordner» (leer = STANDARD_OUTPUT)."""
     global OUTPUT_ORDNER
     wunsch = einstellung("output_ordner", "")
     try:

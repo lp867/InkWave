@@ -137,8 +137,8 @@ class EinstellungenSeite(QWidget):
         k, lay = self._abschnitt("Speicherort")
         lay.addLayout(mit_info(
             "Output-Ordner",
-            "Hier landen die fertigen Texte (.txt, .srt) und MP3s. Standard ist der Ordner «output» "
-            "neben InkWave.exe.\n\nVorhandene Dateien werden nie überschrieben.", "Output-Ordner"))
+            "Hier landen die fertigen Texte (.txt, .srt) und MP3s. Standard ist der Ordner\n"
+            f"{kern.STANDARD_OUTPUT}\n\nVorhandene Dateien werden nie überschrieben.", "Output-Ordner"))
         self.lbl_output = QLabel()
         self.lbl_output.setObjectName("pfad")
         self.lbl_output.setTextFormat(Qt.TextFormat.PlainText)

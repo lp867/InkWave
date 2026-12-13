@@ -5,8 +5,11 @@
 //   (Ressource "InkWave.payload"). Der erste Start einer Version entpackt sie einmal nach
 //   %LOCALAPPDATA%\InkWave\program\<Version> (mit Fortschrittsfenster) und räumt ältere Versionen
 //   dort weg; spätere Starts gehen direkt los.
+// - Installiert (Setup, Datei «installiert» neben der exe): wie der portable Ordner, aber die Daten
+//   liegen nicht im Programmordner: Modelle und Einstellungen in %LOCALAPPDATA%\InkWave, Texte in
+//   Dokumente\InkWave (Umgebungsvariable INKWAVE_OUTPUT).
 // Gestartet wird immer das signierte pythonw.exe von python.org. Ergebnisse, Modelle und Einstellungen
-// liegen neben der exe (Umgebungsvariable INKWAVE_DATA), nie im Programmordner.
+// liegen sonst neben der exe (Umgebungsvariable INKWAVE_DATA), nie im entpackten Programmordner.
 // Hinweis: csc.exe aus .NET Framework 4 kann nur C# 5 (kein $"...", kein ?.).
 using System;
 using System.Diagnostics;
@@ -21,8 +24,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("InkWave")]
 [assembly: AssemblyProduct("InkWave")]
 [assembly: AssemblyDescription("Audio und Video lokal in Text umwandeln")]
-[assembly: AssemblyVersion("2.3.0.0")]
-[assembly: AssemblyFileVersion("2.3.0.0")]
+[assembly: AssemblyVersion("2.4.0.0")]
+[assembly: AssemblyFileVersion("2.4.0.0")]
 
 static class InkWaveLauncher
 {
@@ -104,7 +107,18 @@ static class InkWaveLauncher
             WorkingDirectory = home,
             UseShellExecute = false
         };
-        start.EnvironmentVariables["INKWAVE_DATA"] = exeDir;
+        if (File.Exists(Path.Combine(exeDir, "installiert")))
+        {
+            start.EnvironmentVariables["INKWAVE_DATA"] = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "InkWave");
+            start.EnvironmentVariables["INKWAVE_OUTPUT"] = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "InkWave");
+        }
+        else
+        {
+            start.EnvironmentVariables["INKWAVE_DATA"] = exeDir;
+            start.EnvironmentVariables.Remove("INKWAVE_OUTPUT");
+        }
         start.EnvironmentVariables["INKWAVE_EXE"] = Application.ExecutablePath;
         start.EnvironmentVariables["INKWAVE_VERSION"] = Assembly.GetExecutingAssembly().GetName().Version.ToString(2);
         start.EnvironmentVariables["PYTHONUTF8"] = "1";

@@ -1,0 +1,2 @@
+Diese Datei legt das Setup neben InkWave.exe. Sie sagt dem Starter: Daten nach %LOCALAPPDATA%\InkWave
+und Dokumente\InkWave, nicht in den Programmordner. Nicht löschen.

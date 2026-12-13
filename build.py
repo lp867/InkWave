@@ -10,7 +10,14 @@ Ablauf:
  4. Symbol zeichnen, alles als ZIP packen
  5. Starter (launcher\InkWaveLauncher.cs) mit dem csc.exe von Windows übersetzen,
     das ZIP kommt als Ressource hinein -> dist\InkWave-<Version>.exe
+ 6. Portabler Ordner als ZIP -> dist\InkWave-<Version>-Ordner.zip
+ 7. Setup mit Inno Setup (installer\inkwave.iss) -> dist\InkWave-<Version>-Setup.exe
+    Inno Setup: winget install JRSoftware.InnoSetup (fehlt es, wird dieser Schritt übersprungen)
+
+Ältere Builds liegen in versionen\ (von Hand dorthin verschieben, wenn eine neue Version fertig ist).
 """
+
+import os
 
 import compileall
 import hashlib
@@ -37,6 +44,15 @@ CACHE = BUILD / "cache"
 STAGE = BUILD / "stage"
 DIST = ROOT / "dist"
 LAUNCHER = ROOT / "launcher" / "InkWaveLauncher.cs"
+INSTALLER = ROOT / "installer" / "inkwave.iss"
+
+
+def iscc() -> Path | None:
+    """ISCC.exe von Inno Setup 6 (für alle Benutzer oder nur für diesen installiert)."""
+    orte = [Path(os.environ.get("LOCALAPPDATA", "")) / "Programs",
+            Path(os.environ.get("ProgramFiles(x86)", "")), Path(os.environ.get("ProgramFiles", ""))]
+    return next((o / "Inno Setup 6" / "ISCC.exe" for o in orte
+                 if (o / "Inno Setup 6" / "ISCC.exe").is_file()), None)
 
 
 def version() -> str:
@@ -172,6 +188,18 @@ def main():
             if datei.is_file():
                 z.write(datei, "InkWave/" + datei.relative_to(STAGE).as_posix())
     print(f"{zip_pfad.name}: {zip_pfad.stat().st_size / 1e6:.0f} MB")
+
+    schritt("Setup (Inno Setup)")
+    compiler = iscc()
+    if compiler is None:
+        print("Inno Setup 6 fehlt – kein Setup gebaut. Installieren: winget install JRSoftware.InnoSetup")
+    else:
+        # Setup = derselbe Inhalt wie der portable Ordner: Starter ohne Ressource + stage
+        subprocess.run([str(compiler), "/Q", f"/DVersion={v}", f"/DStage={STAGE}",
+                        f"/DStarter={ordner_exe}", f"/DIcon={ico}", f"/DDist={DIST}", str(INSTALLER)],
+                       check=True)
+        setup = DIST / f"InkWave-{v}-Setup.exe"
+        print(f"{setup.name}: {setup.stat().st_size / 1e6:.0f} MB")
     print("\nFertig.")
 
 

@@ -2,8 +2,18 @@
 build/
 dist/
 
+# Alte fertige Builds (je ~190 MB)
+versionen/
+
 # Daten beim Entwickeln (output, modelle, einstellungen.json)
 daten/
+
+# Eigene InkWave zum Benutzen (exe, Modelle, Texte)
+portabel/
+
+# Transkripte der Vorgänger-Skripte
+vorgaenger/*/output/
+vorgaenger/*/einstellungen.json
 
 __pycache__/
 *.pyc
